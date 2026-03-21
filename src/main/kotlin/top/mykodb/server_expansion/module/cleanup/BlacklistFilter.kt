@@ -1,5 +1,6 @@
 package top.mykodb.server_expansion.module.cleanup
 
+import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.enchantment.ItemEnchantments
+import java.util.Optional
 
 
 /**
@@ -45,7 +47,7 @@ object BlacklistFilter {
     fun parseItemIds(ids: List<String>): Set<Item> = parseEntries(ids).mapNotNull { entry ->
         if (entry is FilterEntry.Include) {
             ResourceLocation.tryParse(entry.id)
-                ?.let { BuiltInRegistries.ITEM.get(it) }
+                ?.let { BuiltInRegistries.ITEM.get(it).orElse(null)?.value() }
                 ?.takeIf { it != Items.AIR }
         } else null
     }.toSet()
@@ -61,7 +63,7 @@ object BlacklistFilter {
     fun parseItemExcludeIds(ids: List<String>): Set<Item> = parseEntries(ids).mapNotNull { entry ->
         if (entry is FilterEntry.Exclude) {
             ResourceLocation.tryParse(entry.id)
-                ?.let { BuiltInRegistries.ITEM.get(it) }
+                ?.let { BuiltInRegistries.ITEM.get(it).orElse(null)?.value() }
                 ?.takeIf { it != Items.AIR }
         } else null
     }.toSet()
@@ -76,7 +78,7 @@ object BlacklistFilter {
     // 解析实体类型ID列表
     fun parseEntityIds(ids: List<String>): Set<EntityType<*>> = parseEntries(ids).mapNotNull { entry ->
         if (entry is FilterEntry.Include) {
-            ResourceLocation.tryParse(entry.id)?.let { BuiltInRegistries.ENTITY_TYPE.get(it) }
+            ResourceLocation.tryParse(entry.id)?.let { BuiltInRegistries.ENTITY_TYPE.get(it).orElse(null)?.value() }
         } else null
     }.toSet()
 
@@ -90,7 +92,7 @@ object BlacklistFilter {
     // 解析实体排除ID列表
     fun parseEntityExcludeIds(ids: List<String>): Set<EntityType<*>> = parseEntries(ids).mapNotNull { entry ->
         if (entry is FilterEntry.Exclude) {
-            ResourceLocation.tryParse(entry.id)?.let { BuiltInRegistries.ENTITY_TYPE.get(it) }
+            ResourceLocation.tryParse(entry.id)?.let { BuiltInRegistries.ENTITY_TYPE.get(it).orElse(null)?.value() }
         } else null
     }.toSet()
 
@@ -104,7 +106,7 @@ object BlacklistFilter {
     // 解析组件名列表
     fun parseComponents(names: List<String>): Set<DataComponentType<*>> = names.mapNotNull { name ->
         val loc = ResourceLocation.tryParse(name) ?: ResourceLocation.tryParse("minecraft:$name")
-        loc?.let { BuiltInRegistries.DATA_COMPONENT_TYPE.get(it) }
+        loc?.let { BuiltInRegistries.DATA_COMPONENT_TYPE.get(it).orElse(null)?.value() }
     }.toSet()
 
     // 检查掉落物实体是否应该被跳过
